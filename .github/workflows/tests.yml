@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.9", "3.11", "3.13", "3.14"]
+        python: ["3.10", "3.12", "3.13", "3.14"]
         include:
           - os: windows-latest
             python: "3.12"
@@ -31,10 +31,15 @@ jobs:
       - name: Unit tests (no network)
         run: python -m unittest discover -s tests -v
 
-  python38:
-    name: Python 3.8 (oldest supported)
+  old-python:
+    # The newest runner images no longer ship these versions, so they run in containers.
+    name: Python ${{ matrix.python }} (container)
     runs-on: ubuntu-latest
-    container: python:3.8-slim
+    container: python:${{ matrix.python }}-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.9"]
     steps:
       - uses: actions/checkout@v7
       - run: python -m unittest discover -s tests -v
