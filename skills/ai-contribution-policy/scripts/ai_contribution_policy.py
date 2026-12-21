@@ -181,7 +181,8 @@ GAME_AI = re.compile(
 )
 
 CORE = (
-    r"(?:AI|A\.I\.|LLMs?|GenAI|Gen-AI|generative (?:AI|tools?|models?)|large language models?|language models?|"
+    r"(?:AI|A\.I\.|LLMs?|GenAI|Gen-AI|generative (?:AI|tools?|models?)|(?:generative )?artificial intelligence|"
+    r"large language models?|language models?|"
     r"chat ?GPT|GPT-?\d[\w.]*|GPT|copilot|claude(?: code)?|gemini|codex|cursor|windsurf|"
     r"coding agents?|code agents?|AI agents?|autonomous agents?|agentic tools?|coding assistants?|code assistants?|"
     r"AI assistants?|AI tools?|AI tooling|machine learning tools?|chatbots?)"
@@ -245,7 +246,7 @@ FORBID = [
         r"\b(?:we|i)(?:'ll|\s+will)?\s+(?:\w+ly\s+)?(?:close|reject|refuse|ignore)\b",
         r"\b(?:ask|asking|request)\s+(?:that\s+)?(?:you\s+)?(?:to\s+)?not\s+(?:to\s+)?(?:open|submit|send|use|contribute|create|make|file)\b",
         r"^no\b[^.]{0,80}\b(?:is|are)\s+(?:\w+ly\s+)?(?:allowed|permitted|accepted|welcome)\b",
-        r"\bno\s+(?:\w+\s+){0,3}?(?:AI|LLMs?)\b[^.]{0,120}\b(?:were|was|has been|have been)\s+used\b",
+        r"\b(?:certify|confirm|declare|attest|affirm|promise)\s+(?:that\s+)?no\s+(?:\w+\s+){0,3}?(?:AI|LLMs?)\b[^.]{0,120}\b(?:were|was|has been|have been)\s+used\b",
         r"\bno\s+(?:AI|LLMs?|generative AI|GenAI)(?:[- ](?:generated|written|assisted|authored|created))?\s+"
         r"(?:code|contributions?|pull requests?|PRs?|patch(?:es)?|submissions|content|commits|changes)\b",
         r"\bno\s+(?:AI|LLMs?|generative AI)(?:\s*/\s*no\s+(?:AI|LLMs?))?\s+(?:for|in)\s+(?:\w+\s+){0,2}?"
@@ -285,7 +286,11 @@ CODE_WORK = re.compile(
 )
 # "In explaining your contribution, do not use AI to write comments" is about the talk.
 TALK_FRAME = re.compile(r"\b(?:in |when |while )?(?:explaining|describing|discussing|presenting|talking about)\s+"
-                        r"(?:your|the|a|this)\s+(?:contributions?|changes?|work|PRs?|pull requests?|patch(?:es)?)\b", re.I)
+                        r"(?:your|the|a|this)\s+(?:contributions?|changes?|work|PRs?|pull requests?|patch(?:es)?)\b|"
+                        r"\b(?:pull requests?|PRs?|merge requests?|MRs?|issues?)\s+(?:with|containing|that have)\s+(?:\S+\s+){0,3}?"
+                        r"(?:descriptions?|comments?|titles?|messages?|text)\b|"
+                        r"\bcode\s+(?:walkthroughs?|explanations?|summar(?:y|ies)|tours?|analys[ie]s)\b|"
+                        r"\bcommit messages?(?:\s+bod(?:y|ies))?\b", re.I)
 
 
 def code_work(s: str) -> bool:
@@ -302,6 +307,7 @@ HUMAN_ONLY = re.compile(
     re.I,
 )
 TALK = re.compile(r"\b(?:descriptions?|messages?|comments?|issues?|discussions?|communication|conversations?|replies|reply|"
+                  r"summar(?:y|ies)|explanations?|walkthroughs?|write-?ups?|"
                   r"titles?|reports?|questions?|answers?|chats?|forums?)\b", re.I)
 
 REFERS_BACK = re.compile(r"\b(?:such|these|those|this kind|that kind)\b", re.I)
@@ -327,7 +333,8 @@ NOT_A_BAN = re.compile(
     r"\b(?:no|not a|not any|don't have a|do not have a|doesn't have a|does not have a)\s+(?:hard\s+|strict\s+|blanket\s+|outright\s+)?"
     r"(?:rule|ban|prohibition|policy against)\b|"
     r"\bnot\s+(?:\w+ly\s+)?(?:prohibited|forbidden|banned|disallowed)\b|"
-    r"\b(?:don't|do not|doesn't|does not|won't|will not)\s+(?:ban|forbid|prohibit)\b|"
+    r"\b(?:don't|do not|doesn't|does not|won't|will not)\s+(?:\w+ly\s+)?(?:ban|forbid|prohibit|disallow)\b|"
+    r"\b(?:such an?|a|this|that|the|any)\s+(?:ban|prohibition)\s+would\b|\bwould(?: not|n't) work\b|"
     r"\b(?:isn't|is not|aren't|are not)\s+(?:against|opposed to)\b|"
     r"\bdid or did not\b|\bwhether or not\b|\bwhether (?:you|they) (?:did|used|use)\b|"
     r"\bor (?:I|you|we|they) (?:have\s+|has\s+)?(?:disclosed|declared|stated|noted|listed|described|marked|indicated)\b",
@@ -335,7 +342,7 @@ NOT_A_BAN = re.compile(
 )
 # Rules about how a ban is enforced, or about AI review bots, are not a ban on AI help.
 ENFORCEMENT = re.compile(
-    r"^(?:if|unless|when|where|should)\b[^,]*\b(?:not|n't|fails?|failing|violat\w*|ignor\w*|without|break\w*)\b|"
+    r"^[\W_]*(?:if|unless|when|where|should)\b[^,]*\b(?:not|n't|fails?|failing|violat\w*|ignor\w*|without|break\w*)\b|"
     r"^(?:before|please read|read)\b[^.]*\botherwise\b|"
     r"\b(?:violat\w*|in violation|(?:does|do|did)(?: not|n't) (?:follow|comply|respect|adhere)|not compl(?:y|iant)|"
     r"non-?complian\w*|ignor(?:e|es|ing) (?:this|the|our)|break(?:s|ing)? (?:this|the|these|our) (?:rules?|polic\w*))\b",
@@ -368,8 +375,18 @@ QUALIFIED = re.compile(
     r"(?:that|which|who)\s+(?:\w+ly\s+)?(?:skip|skips|ignore|ignores|bypass\w*|fail|fails|lack|lacks|violate|violates|"
     r"break|breaks|don't|do not|doesn't|does not|aren't|are not|isn't|is not|haven't|have not|hasn't|has not|can't|cannot)"
     r"(?![^.]*\b(?:human|humans|yourself|by hand|manually|your own|person)\b)|"
-    r"(?:doesn't|does not|don't|do not) (?:align|fit)|without (?:prior )?(?:context|alignment|discussion))\b|"
-    r"^(?:if|unless|when)\b[^,]*(?:\bcannot\b|\bcan't\b|\bnot\b|n't\b|\bunable\b)|"
+    r"(?:doesn't|does not|don't|do not) (?:align|fit)|without (?:prior )?(?:context|alignment|discussion)|"
+    r"whose\s+(?:\w+\s+){1,2}(?:cannot|can't|can not|don't|do not|doesn't|does not|aren't|are not)|"
+    r"without (?:\w+\s+){0,3}(?:review|reviewing|testing|understanding|checking|intervention|oversight)|"
+    r"(?:the\s+)?majority of|most of (?:the|your|its) code|lengthy|verbose|walls? of text|"
+    r"and expect|vibe[- ]?cod\w*|auto[- ]?generated|pointing an? (?:\w+\s+)?tools? at|"
+    r"(?:to|for)\s+(?:improve|pad|boost|build)\s+(?:a|your|their)\s+(?:CV|resume|r\u00e9sum\u00e9|GitHub profile|profile|portfolio)|"
+    r"if you (?:have (?:any )?reason to )?(?:believe|suspect|think|know)|"
+    r"(?:origin|source) (?:is|was) an? (?:AI |LLM )?(?:agent|tool|bot|scanner)|"
+    r"(?:agents?|tools?|bots?)\s+(?:that|which)\s+(?:\w+ly\s+)?(?:scann\w*|scans?|crawl\w*|decided?|finds?|found)|"
+    r"must not (?:\w+\s+)?(?:violate|infringe)\w*)\b|"
+    r"\bfor (?:them|these|those)\s*[.!]?\s*$|"
+    r"^[\W_]*(?:if|unless|when)\b[^,]*(?:\bcannot\b|\bcan't\b|\bnot\b|n't\b|\bunable\b)|"
     r"(?:n't|\bnot|\bnever)\s+(?:\w+\s+){0,2}?(?:reviewed|tested|understood|understand|checked|verified|read|explain|disclosed)\b",
     re.I,
 )
@@ -423,7 +440,7 @@ CONDITIONS = re.compile(
 PERMIT = re.compile(
     r"\b(?:is|are|'re|'s)\s+(?:\w+\s+)?(?:allowed|permitted|welcome|welcomed|accepted|acceptable|fine|ok|okay)\b|"
     r"\b(?:you\s+)?(?:can|may)\s+(?:\w+\s+)?use\b|\b(?:feel free|welcome) to use\b|\bby all means\b|"
-    r"\bwe (?:(?:can|may|will|do|gladly|happily)\s+)?(?:welcome|accept|allow|encourage|support)\b|\bencourage[sd]?\b|\bpro-AI\b|\bthat's fine\b",
+    r"\bwe (?:(?:can|may|will|do|gladly|happily)\s+)?(?:welcome|accept|allow|encourage|support|tolerate)\b|\bencourage[sd]?\b|\bpro-AI\b|\bthat's fine\b",
     re.I,
 )
 STRONG = re.compile(r"\b(?:must|required|requires?|shall|mandatory|have to|has to|need to|needs to|will be|are not|is not|do not|don't|never|always|only)\b", re.I)
@@ -486,9 +503,12 @@ class Evidence:
     checkbox: bool = False
     permits: bool = False
     declared: bool = False
+    agent_ban: bool = False  # the line says AI agents may not open pull requests
 
     def to_dict(self) -> dict:
         data = {"file": self.file, "line": self.line, "text": self.text, "signal": self.signal, "url": self.url}
+        if self.agent_ban:
+            data["agent_ban"] = True
         if self.curated:
             data["curated"] = True
         if self.declared:
@@ -503,6 +523,7 @@ class Policy:
     files_checked: List[str] = field(default_factory=list)
     closed: Optional[Evidence] = None
     mixed: bool = False
+    agent_prs: Optional[Evidence] = None  # AI agents may not open pull requests here
 
     @property
     def title(self) -> str:
@@ -529,6 +550,8 @@ class Policy:
             data["closed"] = self.closed.to_dict()
         if self.mixed:
             data["mixed"] = True
+        if self.agent_prs:
+            data["agent_prs"] = self.agent_prs.to_dict()
         return data
 
 
@@ -726,8 +749,39 @@ def sentences(text: str, mode: str = "normal") -> Iterable[Sentence]:
                 yield Sentence(line, part, ai_section, section_title, is_box, False, under)
 
 
+# "updates must work across all of the coding agents we support" is about the product.
+SUPPORTED = re.compile(r"\b(?:agents?|models?|LLMs?|providers?|assistants?|harness\w*|clients?)\s+(?:that\s+)?"
+                       r"(?:we|this project|it)\s+(?:support|supports|integrate|integrates|target|targets)\b", re.I)
+# "AI-assisted pull requests are welcome, but ..." is a permission with conditions.
+WELCOME_BUT = re.compile(r"^[^.]*?\b(?:are|is)\s+(?:\w+\s+)?(?:welcome|allowed|permitted|fine|accepted|ok|okay)\b[^.]*?\bbut\b", re.I)
+
+
+# "PRs opened by AI agents are not accepted", "Do not let an agent submit PRs on
+# your behalf": the project wants a person to open the pull request. That is a
+# rule for agents, not a ban on AI help, and the hook enforces it.
+AGENT_SUBMIT = re.compile(
+    r"\b(?:PRs?|pull requests?|merge requests?|issues?(?: reports?)?|contributions?|submissions?)\s+(?:\w+\s+){0,3}?"
+    r"(?:opened|submitted|created|filed|sent|made|posted|authored or submitted|created and submitted)\s+"
+    r"(?:directly\s+|autonomously\s+)?by\s+(?:an?\s+)?(?:autonomous\s+)?(?:AI\s+|LLM\s+|coding\s+)?(?:agents?|bots?)\b|"
+    r"\b(?:AI|LLM|coding|autonomous)\s+(?:AI\s+)?(?:agents?|models?|bots?)\s+(?:may|must|should|can|will|shall)\s*(?:not|n't)\s+"
+    r"(?:\w+\s+){0,2}?(?:open|submit|create|file|send|interact)\b|"
+    r"\b(?:do not|don't|never)\s+(?:use|let|allow|have)\s+(?:an?\s+|your\s+)?(?:AI\s+|LLM\s+|coding\s+)?(?:agents?|bots?)\s+"
+    r"(?:to\s+)?(?:open|submit|create|file|send)\b|"
+    r"\bif you are an? (?:AI\s+|LLM\s+|coding\s+)?(?:agent|assistant|model|bot)\b[^.]{0,40}?\b(?:do not|don't|never|must not)\s+"
+    r"(?:\w+\s+){0,2}?(?:open|submit|create|file|send)\b|"
+    r"\b(?:submit|open|create|file|send)\w*\b[^.]{0,80}\bon (?:the user's|your|their|a human's|someone's) behalf\b|"
+    r"\bon behalf of (?:the|a|your) (?:user|human|person)\b",
+    re.I,
+)
+
+
 def _forbids(s: str, ai_section: bool, section: str) -> bool:
     talks = mentions_ai(s)
+    if SUPPORTED.search(s):
+        return False
+    first = WELCOME_BUT.match(s)
+    if first and not NEGATED.search(first.group(0).rsplit(" but", 1)[0]):
+        return False
     if SUBJECT_BAN.search(s) or (STRICT_NO_AI.search(s) and (talks or ai_section)):
         return True
     if NOT_A_BAN.search(s) or ENFORCEMENT.search(s) or AI_REVIEW.search(s):
@@ -739,7 +793,7 @@ def _forbids(s: str, ai_section: bool, section: str) -> bool:
         return False
     if TALK.search(s) and not code_work(s):
         return False  # a rule about issues, comments or descriptions, not about the code
-    if NOT_CODE.search(s) and not CODE_WORD.search(s):
+    if NOT_CODE.search(s) and not CODE_WORD.search(TALK_FRAME.sub(" ", s)):
         return False  # a rule about AI text or art
     work = WORK.search(s) or DECLARATION.search(s) or (ai_section and WORK.search(section or ""))
     return bool(work) and any(p.search(s) for p in FORBID)
@@ -748,15 +802,21 @@ def _forbids(s: str, ai_section: bool, section: str) -> bool:
 QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u00a0": " "})
 
 
+NO_BAN = re.compile(r"\b(?:does not|doesn't|do not|don't|will not|won't)\s+(?:\w+ly\s+)?(?:ban|prohibit|forbid|disallow)\b|"
+                    r"\bnot\s+(?:\w+ly\s+)?(?:prohibited|forbidden|banned|disallowed)\b", re.I)
+
+
 def signal_of(sentence: str, ai_section: bool, section: str = "") -> Optional[str]:
     """The strongest signal in one sentence: forbids, disclosure, allowed, unclear or None."""
-    sentence = sentence.translate(QUOTES)
+    sentence = EMPHASIS.sub(r"\2", sentence.translate(QUOTES))
     talks = mentions_ai(sentence)
     if not talks and not ai_section:
         return None
     if _forbids(sentence, ai_section, section):
         narrowed = QUALIFIED.search(WIDENING.sub(" ", ANY_AMOUNT.sub(" ", sentence)))
         return "allowed" if narrowed else "forbids"
+    if NO_BAN.search(sentence) and (about_authoring(sentence) or ai_section):
+        return "allowed"  # "This project does not ban the use of AI assistants"
     if not (about_authoring(sentence) or ai_section):
         return None
     if not OPTIONAL.search(sentence) and (
@@ -765,7 +825,7 @@ def signal_of(sentence: str, ai_section: bool, section: str = "") -> Optional[st
         return "disclosure"
     if not talks and not REFERS_BACK.search(sentence) and not STRONG.search(sentence):
         return None  # under an AI heading, but the sentence says nothing about AI
-    if CONDITIONS.search(sentence) or (PERMIT.search(sentence) and not NEGATED.search(sentence)):
+    if CONDITIONS.search(sentence) or permission_clause(sentence):
         return "allowed"
     if talks and (CONTEXT.search(sentence) or ai_section):
         return "unclear"
@@ -815,6 +875,35 @@ def _shorten(text: str, limit: int = 280) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
+BACK_REFERENCE = re.compile(r"\b(?:it|its|them|they|these|those|such|this|that)\b", re.I)
+
+
+def permission_clause(text: str) -> str:
+    """The sentence up to the end of the clause that permits AI help, or "".
+
+    Conditions come before the permission ("If you use an LLM to translate,
+    that is fine"), so they are kept; what follows is cut. "We tolerate AI
+    tools for code, which will not help you learn" gives "We tolerate AI tools
+    for code"; "AI code is not welcome" and "English is encouraged" (not about
+    AI) give nothing.
+    """
+    for m in PERMIT.finditer(text):
+        start = max(text.rfind(c, 0, m.start()) for c in ",;:") + 1
+        ends = [i for i in (text.find(c, m.end()) for c in ",;:") if i != -1]
+        end = min(ends) if ends else len(text)
+        clause = text[start:end]
+        if NEGATED.search(clause):
+            continue
+        if mentions_ai(clause) or about_authoring(clause) or BACK_REFERENCE.search(clause):
+            return text[:end]
+    return ""
+
+
+def _permits(clause: str) -> bool:
+    """A permission clause that covers writing the contribution, not just one narrow use."""
+    return bool(clause) and not NARROW.search(clause) and not (TALK.search(clause) and not code_work(clause))
+
+
 LABEL_ONLY = re.compile(r"^[\w ./&()'-]{1,40}:$")
 
 
@@ -839,24 +928,28 @@ def scan_text(path: str, text: str, url: Optional[str] = None, repo: Optional[st
             continue  # a README counts only in its AI rules or its contributing section
         plain = (own.sub(" ", s.text) if own else s.text).translate(QUOTES)
         signal = signal_of(plain, s.ai_section, s.section)
+        if not signal and kind == "agents" and AGENT_SUBMIT.search(plain) and any(p.search(plain) for p in FORBID):
+            signal = "forbids"  # in a file written for agents, "do not open PRs on the user's behalf" is about them
         if not signal:
             continue
-        if mode == "readme" and not s.ai_section and signal not in ("forbids", "disclosure"):
+        agent_ban = False
+        if signal in ("forbids", "allowed") and AGENT_SUBMIT.search(WIDENING.sub(" ", ANY_AMOUNT.sub(" ", EMPHASIS.sub(r"\2", plain)))):
+            agent_ban = signal == "forbids"  # a narrowed rule ("for beginner issues") is not a general one
+            signal = "allowed"
+        if mode == "readme" and not s.ai_section and signal not in ("forbids", "disclosure") and not agent_ban:
             continue  # in a contributing section only clear rules count
-        if kind == "agents" and signal in ("allowed", "unclear") and not s.ai_section:
+        if kind == "agents" and signal in ("allowed", "unclear") and not s.ai_section and not agent_ban:
             continue  # everything in an agent file talks to an AI; only rules count
         if (s.heading or LABEL_ONLY.match(s.text)) and (signal == "unclear" or (signal != "forbids" and not mentions_ai(plain))):
             continue  # a heading such as "AI policy" or a label such as "Disclosure:" is not a rule by itself
         permits = (
             signal in ("allowed", "disclosure")
-            and bool(PERMIT.search(plain))
-            and not NEGATED.search(plain)
             and (about_authoring(plain) or s.ai_section)
-            and not NARROW.search(plain)
-            and not (TALK.search(plain) and not code_work(plain))
+            and _permits(permission_clause(plain))
         )
         found.append(
-            Evidence(path, s.line, _shorten(s.text), signal, _link(url, s.line, s.text), checkbox=s.checkbox, permits=permits)
+            Evidence(path, s.line, _shorten(s.text), signal, _link(url, s.line, s.text), checkbox=s.checkbox, permits=permits,
+                     agent_ban=agent_ban)
         )
     return found
 
@@ -933,6 +1026,12 @@ def classify(files: Dict[str, str], urls: Optional[Dict[str, str]] = None, curat
         # policy with limits, not a ban: "AI written PRs are closed, AI
         # assisted ones are welcome if you say so".
         permits = [e for e in evidence if e.permits and file_kind(e.file) != "agents"]
+        # A ban that only appears in a file for coding agents, next to a
+        # contribution guide that says how to disclose AI help, is a rule for
+        # agents: the guide for people is what counts.
+        if all(file_kind(b.file) == "agents" for b in bans):
+            permits += [e for e in evidence if e.signal == "disclosure" and not e.checkbox and not e.curated
+                        and file_kind(e.file) not in ("agents", "template")]
         # A pull request template that offers "I did not use AI" next to "I
         # used AI and say how" asks you to pick one: that is disclosure.
         box_files = {e.file for e in bans if e.checkbox or file_kind(e.file) == "template"}
@@ -956,7 +1055,11 @@ def classify(files: Dict[str, str], urls: Optional[Dict[str, str]] = None, curat
             seen.add(key)
             unique.append(e)
     checked = sorted(files) + [c.url for c in curated if c.url not in files]
-    return Policy(verdict, unique[:12], checked, closed_to_outside(files, urls), mixed)
+    agent_prs = next((e for e in unique if e.agent_ban), None)
+    shown = unique[:12]
+    if agent_prs and agent_prs not in shown:
+        shown.append(agent_prs)
+    return Policy(verdict, shown, checked, closed_to_outside(files, urls), mixed, agent_prs)
 
 
 CONTRIBUTING_HEADING = re.compile(r"\b(?:contribut\w*|pull requests?|patches|submitting|hacking)\b", re.I)
@@ -1006,6 +1109,8 @@ def advice(policy: Policy) -> List[str]:
             steps.append("Add the label the project asks for to your pull request.")
     if policy.mixed:
         steps.append("Some AI use is banned here (see the quoted lines). Stay inside what the policy allows.")
+    if policy.agent_prs:
+        steps.append("AI agents may not open the pull request or post for you here: a person has to submit it.")
     if v in ("disclosure", "allowed"):
         steps.append("Review, test and understand every line before you submit. You answer for the change, not the tool.")
     if re.search(r"\bown words\b|\bproxy\b|\bcommunicat\w*\b", text, re.I):
@@ -1524,7 +1629,7 @@ LINK = re.compile(r"\[([^\]]{0,200})\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)
 # A link that leads to the AI rules: "AI policy", "/ai-usage", "llm-usage.html" ...
 AI_LINK_URL = re.compile(
     r"(?:\b|_)(?:ai|llms?|genai|gen-ai|generative[-_]ai|artificial[-_]intelligence)[-_.]?"
-    r"(?:polic|usage|use|contribut|assist|guid|tool|coding|generated|disclos|rules|covenant|statement)|"
+    r"(?:(?:assisted|generated|tools?|coding)[-_.])?(?:polic|usage|use\b|contribut|guid|disclos|rules|covenant|statement)|"
     r"(?:polic\w*|usage|use|rules)[-_/](?:of[-_/]|on[-_/])?(?:ai|llms?|genai|generative)\b|"
     r"(?:contribut\w*|polic\w*|governance|devguide|dev-guide)/(?:[\w-]+/)*?[\w-]*?\b(?:ai|llms?|genai|generative-ai)"
     r"(?:\.html|\.md|\.rst|/|$)|slop",
@@ -1826,15 +1931,21 @@ def format_text(result: Result, color: bool = False, max_evidence: int = 6) -> s
     out.append(f"  {policy.meaning}")
     if policy.mixed:
         out.append("  The rules ban some AI use and allow the rest, so read the quoted lines.")
+    if policy.agent_prs:
+        out.append("  AI agents may not open pull requests here: a person has to submit them.")
     if result.info and result.info.archived:
         out.append("  Note: this repository is archived.")
     shown = [e for e in policy.evidence if e.signal != "agents" or policy.verdict == "agents"][:max_evidence]
+    if policy.agent_prs and policy.agent_prs not in shown:
+        shown.append(policy.agent_prs)
     if shown or policy.closed:
         out.append("")
         out.append(_paint("Evidence", "1", color))
         for e in ([policy.closed] if policy.closed else []) + shown:
             where = e.file if (not e.line or e.file.startswith("http")) else f"{e.file}:{e.line}"
             tag = {"closed": "closed to outside PRs", "unclear": "also about AI"}.get(e.signal, e.signal)
+            if e.agent_ban:
+                tag = "no AI agent PRs"
             out.append(f"  [{tag}] {where}")
             if e.signal != "agents":
                 out.append(f"    \"{e.text}\"")
@@ -1932,6 +2043,16 @@ def hook_main(stdin_text: str, token: Optional[str] = None, checker: Callable[..
         reason = (
             f"{repo} forbids AI-assisted contributions, so this pull request must not be opened by an AI agent. "
             f"Evidence: {quotes} Tell the user, and do not try to work around this."
+        )
+        output = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                         "permissionDecisionReason": reason}}
+        return 0, json.dumps(output)
+    if policy.agent_prs:
+        e = policy.agent_prs
+        reason = (
+            f"{repo} does not accept pull requests opened by AI agents: a person has to submit it. "
+            f"Evidence: \"{e.text}\" ({e.url or e.file}) Tell the user to open the pull request themselves, "
+            f"and do not try to work around this."
         )
         output = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                          "permissionDecisionReason": reason}}

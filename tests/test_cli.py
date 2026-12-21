@@ -59,6 +59,8 @@ class FakeGitHub:
 
 FORBIDS = {"CONTRIBUTING.md": "# Contributing\n\n## AI policy\n\nWe do not accept AI-generated pull requests.\n"}
 DISCLOSE = {"AI_POLICY.md": "# AI policy\n\nAll AI usage in any form must be disclosed in the pull request.\n"}
+AGENT_RULE = {"AI_POLICY.md": "# AI policy\n\nAI-assisted code is welcome if you disclose it in the pull request.\n\n"
+                              "We will not accept pull requests opened by AI agents.\n"}
 NOTHING = {"CONTRIBUTING.md": "# Contributing\n\nRun the tests before you send a pull request.\n"}
 
 
@@ -160,6 +162,17 @@ class HookTest(unittest.TestCase):
         data = json.loads(out)["hookSpecificOutput"]
         self.assertNotIn("permissionDecision", data)
         self.assertIn("disclosure", data["additionalContext"])
+
+    def test_blocks_agent_pr_where_agents_may_not_open_prs(self):
+        code, out = acp.hook_main(event("gh pr create --repo octo/demo --fill"), token="",
+                                  checker=self.checker_for(AGENT_RULE))
+        data = json.loads(out)["hookSpecificOutput"]
+        self.assertEqual(data["permissionDecision"], "deny")
+        self.assertIn("opened by AI agents", data["permissionDecisionReason"])
+        result = acp.check("octo/demo", gh=FakeGitHub(AGENT_RULE))
+        self.assertEqual(result.policy.verdict, "disclosure")
+        self.assertEqual(result.to_dict()["agent_prs"]["line"], 5)
+        self.assertIn("AI agents may not open pull requests here", acp.format_text(result))
 
     def test_leaves_other_commands_alone(self):
         def boom(repo, token=None):

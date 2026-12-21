@@ -213,6 +213,8 @@ def entry_for(info: acp.RepoFiles, policy: acp.Policy, stars: int, today: str) -
         entry["closed"] = {k: v for k, v in policy.closed.to_dict().items() if k in ("file", "line", "text", "url")}
     if info.archived:
         entry["archived"] = True
+    if policy.agent_prs:
+        entry["agent_prs"] = {k: v for k, v in policy.agent_prs.to_dict().items() if k in ("file", "line", "text", "url")}
     return entry
 
 

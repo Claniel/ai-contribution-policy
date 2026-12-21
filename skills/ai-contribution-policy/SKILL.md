@@ -57,6 +57,8 @@ Add `--json` when you want to parse the result. The exit code tells you the verd
 | 1 | error | The check failed. Do the manual check below. |
 
 If the JSON has a `closed` field, the project does not take outside pull requests at all.
+If it has an `agent_prs` field (the text output says "AI agents may not open pull
+requests here"), the project wants a person to open the pull request, whatever the verdict.
 
 ## What to do with the verdict
 
@@ -93,6 +95,11 @@ a person, and AI tools are not listed as co-authors when the project says so.
 
 **unclear** or **none**: read `CONTRIBUTING.md` yourself before you open the pull
 request. Saying that AI helped is still good manners and never hurts.
+
+**agent_prs** (with any verdict): do not run `gh pr create`, open issues or post
+comments on the project yourself. Prepare the branch and a draft description that
+follows the rules above, then tell the user to review it and open the pull request
+themselves, quoting the evidence line.
 
 ## Manual check when the tool fails
 
