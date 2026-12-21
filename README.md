@@ -209,7 +209,7 @@ raw.githubusercontent.com for private repositories).
 
 ## Accuracy
 
-Measured with `python scripts/evaluate.py` on 146 repositories whose rules were read by hand on
+Measured with `python scripts/evaluate.py` on 147 repositories whose rules were read by hand on
 2026-12-21 ([`tests/data`](tests/data)):
 
 | Sample | Repositories | Result |
@@ -217,7 +217,8 @@ Measured with `python scripts/evaluate.py` on 146 repositories whose rules were 
 | Development set (the rules were tuned on it) | 68 | 66 correct (97%), no false "forbids" |
 | Held-out set, first run before any change | 30 | 22 correct (73%), no false "forbids" |
 | First full index: every repository it called "forbids" | 77 | 56 right, **21 wrong** (73% precision) |
-| All of the above after the fixes | 146 | "forbids" 56 of 56 right, the 21 now read as allowed or disclosure; 123 of 125 four-way labels right |
+| Second full index, after fixing those | 57 | 56 right, 1 wrong (98% precision) |
+| All of the above after the fixes | 147 | "forbids" 56 of 56 right, no false "forbids"; 123 of 125 four-way labels right |
 
 The held-out set was labelled from the projects' texts before the checker ran on it. Its first run missed
 three bans worded in ways the rules did not know yet ("We'll immediately reject", "No ... are allowed",
@@ -229,11 +230,12 @@ were not picked for being clear. Every "forbids" in it was read by hand, and 21 
 for AI agents ("PRs opened by AI agents are not accepted", now reported as `agent_prs`), conditions
 ("if you cannot understand the generated code, do not contribute it"), rules about descriptions only,
 "does not ban AI. Such a ban would not work", and a disclosure template line ("If no AI was used, write
-...") read as a declaration. They are fixed and the 77 are now part of the evaluation, so these numbers
-are no longer an independent measure either.
+...") read as a declaration. The second run had one new mistake, a rule about screenshots that lists "an
+AI agent's screenshot capability" as one source. All of them are fixed and part of the evaluation now, so
+these numbers are no longer an independent measure either.
 
 A false "forbids" is the error this project treats as the worst one: the weekly live CI run fails if it
-happens on any of these 146 repositories. Read the evidence links when the decision matters; detection is
+happens on any of these 147 repositories. Read the evidence links when the decision matters; detection is
 automatic and can miss things.
 
 ## For maintainers: AI_POLICY.md templates and badges

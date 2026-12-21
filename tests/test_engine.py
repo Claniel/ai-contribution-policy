@@ -13,6 +13,7 @@ from ai_contribution_policy import (
     html_to_text,
     is_policy_file,
     mentions_ai,
+    permits_writing,
     policy_links,
     sentences,
 )
@@ -284,6 +285,24 @@ class FilesAndLinksTest(unittest.TestCase):
         self.assertIn("[AI policy](https://docs.example.org/ai-policy.html)", text)
         self.assertNotIn("\"a\"", text)
         self.assertEqual(classify({"page": text}).verdict, "disclosure")
+
+
+class PermissionScopeTest(unittest.TestCase):
+    BAN = "## AI policy\n\nWe do not accept AI-generated code.\n\n"
+
+    def test_narrow_permission_keeps_the_ban(self):
+        for text in ("AI tools may be used, but only for translation.",
+                     "AI tools are welcome, for example for finding bugs.",
+                     "We do not, in general, accept AI-generated code."):
+            policy = classify({"CONTRIBUTING.md": self.BAN + text + "\n"})
+            self.assertEqual(policy.verdict, "forbids", text)
+            self.assertFalse(policy.mixed, text)
+
+    def test_a_later_comment_does_not_cancel_permission(self):
+        text = "We tolerate AI tools for writing code, which will not help you learn the code base."
+        self.assertTrue(permits_writing(text))
+        self.assertFalse(permits_writing("English is encouraged, but not required."))
+        self.assertFalse(permits_writing("AI-generated code is not welcome."))
 
 
 class ClosedProjectTest(unittest.TestCase):

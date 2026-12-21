@@ -1,5 +1,5 @@
 {
- "note": "The 77 repositories the first weekly index (2026-12-21) called \"forbids\", each read by hand. \"not-forbids\" means the project allows AI help in some form; the note says how.",
+ "note": "Every repository the index called \"forbids\", each read by hand: the 77 of the first full run (2026-12-21) and the one new \"forbids\" of the second run. \"not-forbids\" means the project allows AI help in some form, or the line is not about AI help; the note says how.",
  "repos": [
   {
    "repo": "obra/superpowers",
@@ -329,6 +329,11 @@
   {
    "repo": "team-crystalline/Lighthouse",
    "label": "forbids"
+  },
+  {
+   "repo": "payloadcms/payload",
+   "label": "not-forbids",
+   "note": "a rule about screenshots, listing an AI agent's screenshot tool as one source"
   }
  ]
 }

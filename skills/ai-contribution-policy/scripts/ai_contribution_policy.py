@@ -314,8 +314,10 @@ REFERS_BACK = re.compile(r"\b(?:such|these|those|this kind|that kind)\b", re.I)
 # Rules about AI text or art, not about code: "do not paste AI generated text
 # into comments", "no AI-generated media".
 NOT_CODE = re.compile(r"\b(?:text|prose|writing|wording|media|images?|art|artwork|illustrations?|assets?|audio|music|"
-                      r"sprites?|textures?|3d models?|logos?|icons?)\b", re.I)
-CODE_WORD = re.compile(r"\b(?:code|coding|patch(?:es)?|commits?|changes?|implementation|programs?|software|source)\b", re.I)
+                      r"sprites?|textures?|3d models?|logos?|icons?|screenshots?|PNGs?|photos?|videos?|diagrams?)\b", re.I)
+# "commit" alone is the verb and "source" alone is not code ("never commit a
+# screenshot from any other source, such as an AI agent").
+CODE_WORD = re.compile(r"\b(?:code|coding|patch(?:es)?|commits|changes?|implementation|programs?|software|source files?)\b", re.I)
 # Under an AI heading "generated code" means code from AI tools.
 GENERATED = re.compile(r"\b(?:generated|generative|machine[- ]generated|automated|auto-?generated)\b", re.I)
 # Permission for one narrow use (test cases, translation, finding bugs) does
@@ -875,33 +877,42 @@ def _shorten(text: str, limit: int = 280) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
-BACK_REFERENCE = re.compile(r"\b(?:it|its|them|they|these|those|such|this|that)\b", re.I)
+# "That is fine." / "Using them is welcome." after a sentence about AI tools.
+BACK_REFERENCE = re.compile(r"^[\W_]*(?:it|this|that|these|those|such|doing so|using (?:it|them|these|those|such))\b", re.I)
 
 
 def permission_clause(text: str) -> str:
     """The sentence up to the end of the clause that permits AI help, or "".
 
     Conditions come before the permission ("If you use an LLM to translate,
-    that is fine"), so they are kept; what follows is cut. "We tolerate AI
-    tools for code, which will not help you learn" gives "We tolerate AI tools
-    for code"; "AI code is not welcome" and "English is encouraged" (not about
-    AI) give nothing.
+    that is fine"), so they are kept; only what follows is cut. "We tolerate
+    AI tools for code, which will not help you learn" gives "We tolerate AI
+    tools for code"; "We do not, in general, accept AI code", "AI code is not
+    welcome" and "English is encouraged" (not about AI) give nothing.
     """
     for m in PERMIT.finditer(text):
-        start = max(text.rfind(c, 0, m.start()) for c in ",;:") + 1
         ends = [i for i in (text.find(c, m.end()) for c in ",;:") if i != -1]
-        end = min(ends) if ends else len(text)
-        clause = text[start:end]
-        if NEGATED.search(clause):
+        head = text[:min(ends) if ends else len(text)]
+        if NEGATED.search(head):
             continue
-        if mentions_ai(clause) or about_authoring(clause) or BACK_REFERENCE.search(clause):
-            return text[:end]
+        if mentions_ai(head) or about_authoring(head) or BACK_REFERENCE.search(head):
+            return head
     return ""
 
 
-def _permits(clause: str) -> bool:
-    """A permission clause that covers writing the contribution, not just one narrow use."""
-    return bool(clause) and not NARROW.search(clause) and not (TALK.search(clause) and not code_work(clause))
+# ", which will not help you learn" comments on the permission; ", but only
+# for translation" limits it.
+ASIDE = re.compile(r"^[\s,;:]*(?:which|as it|as this|since|because)\b", re.I)
+
+
+def permits_writing(sentence: str) -> bool:
+    """The sentence permits AI help with the contribution, not just one narrow use."""
+    head = permission_clause(sentence)
+    if not head:
+        return False
+    rest = sentence[len(head):]
+    scope = head if ASIDE.match(rest) else sentence
+    return not NARROW.search(scope) and not (TALK.search(sentence) and not code_work(sentence))
 
 
 LABEL_ONLY = re.compile(r"^[\w ./&()'-]{1,40}:$")
@@ -945,7 +956,7 @@ def scan_text(path: str, text: str, url: Optional[str] = None, repo: Optional[st
         permits = (
             signal in ("allowed", "disclosure")
             and (about_authoring(plain) or s.ai_section)
-            and _permits(permission_clause(plain))
+            and permits_writing(plain)
         )
         found.append(
             Evidence(path, s.line, _shorten(s.text), signal, _link(url, s.line, s.text), checkbox=s.checkbox, permits=permits,
@@ -1110,7 +1121,7 @@ def advice(policy: Policy) -> List[str]:
     if policy.mixed:
         steps.append("Some AI use is banned here (see the quoted lines). Stay inside what the policy allows.")
     if policy.agent_prs:
-        steps.append("AI agents may not open the pull request or post for you here: a person has to submit it.")
+        steps.append("AI agents may not open the pull request or post for you here: a person has to do it.")
     if v in ("disclosure", "allowed"):
         steps.append("Review, test and understand every line before you submit. You answer for the change, not the tool.")
     if re.search(r"\bown words\b|\bproxy\b|\bcommunicat\w*\b", text, re.I):
@@ -1932,7 +1943,7 @@ def format_text(result: Result, color: bool = False, max_evidence: int = 6) -> s
     if policy.mixed:
         out.append("  The rules ban some AI use and allow the rest, so read the quoted lines.")
     if policy.agent_prs:
-        out.append("  AI agents may not open pull requests here: a person has to submit them.")
+        out.append("  AI agents may not open pull requests here or post for you: a person has to do it.")
     if result.info and result.info.archived:
         out.append("  Note: this repository is archived.")
     shown = [e for e in policy.evidence if e.signal != "agents" or policy.verdict == "agents"][:max_evidence]
@@ -2050,7 +2061,7 @@ def hook_main(stdin_text: str, token: Optional[str] = None, checker: Callable[..
     if policy.agent_prs:
         e = policy.agent_prs
         reason = (
-            f"{repo} does not accept pull requests opened by AI agents: a person has to submit it. "
+            f"{repo} does not let AI agents open pull requests or post for the user: a person has to do it. "
             f"Evidence: \"{e.text}\" ({e.url or e.file}) Tell the user to open the pull request themselves, "
             f"and do not try to work around this."
         )
