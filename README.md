@@ -218,6 +218,7 @@ Measured with `python scripts/evaluate.py` on 147 repositories whose rules were 
 | Held-out set, first run before any change | 30 | 22 correct (73%), no false "forbids" |
 | First full index: every repository it called "forbids" | 77 | 56 right, **21 wrong** (73% precision) |
 | Second full index, after fixing those | 57 | 56 right, 1 wrong (98% precision) |
+| Third full index, after fixing that one | 56 | 56 right, none wrong |
 | All of the above after the fixes | 147 | "forbids" 56 of 56 right, no false "forbids"; 123 of 125 four-way labels right |
 
 The held-out set was labelled from the projects' texts before the checker ran on it. Its first run missed
