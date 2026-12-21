@@ -104,9 +104,10 @@ Install the second plugin, which adds a `PreToolUse` hook on top of the skill:
 ```
 
 Every `gh pr create` that Claude Code runs is checked first. When the target project forbids AI
-contributions the command is denied, and Claude is told why, with the quoted rule. When the project
-requires disclosure, Claude is reminded to disclose in the pull request body. Other commands are left
-alone, and a failed check never blocks you. Set `AI_POLICY_HOOK=off` to turn it off for a session.
+contributions, or says that AI agents may not open pull requests ("a human must submit it"), the command
+is denied, and Claude is told why, with the quoted rule. When the project requires disclosure, Claude is
+reminded to disclose in the pull request body. Other commands are left alone, and a failed check never
+blocks you. Set `AI_POLICY_HOOK=off` to turn it off for a session.
 
 To set it up without the plugin, copy the script to `~/.claude/hooks/` and add the block from
 [`examples/claude-code-hook/settings.json`](examples/claude-code-hook/settings.json) to your
@@ -140,6 +141,8 @@ Other tools can use the data:
 Policies that ban one kind of AI use and allow another ("AI-assisted code is fine if you disclose it,
 fully generated pull requests are closed") get the milder verdict and `"mixed": true`, and the banning
 line is quoted too. If the project takes no outside pull requests at all, the result has a `closed` field.
+If it allows AI help but wants a person, not an AI agent, to open the pull request ("We will not accept
+PRs opened by AI agents"), the result has an `agent_prs` field with that line, whatever the verdict.
 
 Use the exit code in a script or a CI job:
 
@@ -206,24 +209,31 @@ raw.githubusercontent.com for private repositories).
 
 ## Accuracy
 
-Measured on 98 repositories whose rules were read by hand on 2026-12-21
-([`tests/data`](tests/data)), with `python scripts/evaluate.py`:
+Measured with `python scripts/evaluate.py` on 146 repositories whose rules were read by hand on
+2026-12-21 ([`tests/data`](tests/data)):
 
-| Sample | Repositories | Correct | False "forbids" |
-| --- | --- | --- | --- |
-| Development set (the rules were tuned on it) | 68 | 66 (97%) | 0 |
-| Held-out set, first run before any change | 30 | 22 (73%) | 0 |
-| Held-out set after fixing what it found | 30 | 30 | 0 |
+| Sample | Repositories | Result |
+| --- | --- | --- |
+| Development set (the rules were tuned on it) | 68 | 66 correct (97%), no false "forbids" |
+| Held-out set, first run before any change | 30 | 22 correct (73%), no false "forbids" |
+| First full index: every repository it called "forbids" | 77 | 56 right, **21 wrong** (73% precision) |
+| All of the above after the fixes | 146 | "forbids" 56 of 56 right, the 21 now read as allowed or disclosure; 123 of 125 four-way labels right |
 
 The held-out set was labelled from the projects' texts before the checker ran on it. Its first run missed
 three bans worded in ways the rules did not know yet ("We'll immediately reject", "No ... are allowed",
-"We ask you not to open"), one strict policy it read as allowed, two pull request templates that ask you
-to describe AI use, a policy two links away, and it followed links into a project's AI product docs. Those
-are fixed now, so the held-out numbers after the fix are no longer an independent measure.
+"We ask you not to open"), read two pull request templates that ask you to describe AI use as no rule,
+and followed links into a project's AI product docs.
 
-Precision of "forbids" was 100% in every run: the checker has not yet told anyone a project bans AI when
-it does not. That is the error this project treats as the worst one, and the weekly live CI run fails if
-it happens on the labelled sample. Read the evidence links when the decision matters; detection is
+The first run of the index over 1,755 popular repositories was the harder test, because those policies
+were not picked for being clear. Every "forbids" in it was read by hand, and 21 of 77 were wrong: rules
+for AI agents ("PRs opened by AI agents are not accepted", now reported as `agent_prs`), conditions
+("if you cannot understand the generated code, do not contribute it"), rules about descriptions only,
+"does not ban AI. Such a ban would not work", and a disclosure template line ("If no AI was used, write
+...") read as a declaration. They are fixed and the 77 are now part of the evaluation, so these numbers
+are no longer an independent measure either.
+
+A false "forbids" is the error this project treats as the worst one: the weekly live CI run fails if it
+happens on any of these 146 repositories. Read the evidence links when the decision matters; detection is
 automatic and can miss things.
 
 ## For maintainers: AI_POLICY.md templates and badges

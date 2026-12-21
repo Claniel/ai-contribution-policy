@@ -10,6 +10,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `ai-contribution-policy check OWNER/REPO`: verdict (forbids, disclosure, allowed, agents, unclear,
   none), quoted evidence with links to the exact lines, and what to do. `--json`, `--quiet`, exit codes
   2 (forbids), 3 (disclosure), 0 and 1 (error).
+- `agent_prs`: projects that allow AI help but want a person to open the pull request ("PRs opened by AI
+  agents are not accepted") are reported separately, and the Claude Code hook blocks `gh pr create` there.
 - Reads `AI_POLICY.md` and similar names, `CONTRIBUTING`, pull request templates, `CODE_OF_CONDUCT`,
   contribution guide folders, the README's AI policy or contributing section, agent files, the owner's
   shared `.github` repository, and up to four linked guides on the project's own site.

@@ -92,6 +92,7 @@
     }
     var extra = "";
     if (r.mixed) extra += '<span class="limits">with limits</span>';
+    if (r.agent_prs) extra += '<span class="closed" title="' + esc(r.agent_prs.text) + '">no AI agent PRs</span>';
     if (r.closed) extra += '<span class="closed">takes no outside pull requests</span>';
     if (r.archived) extra += '<span class="closed">archived</span>';
     return "<tr>" +
@@ -143,10 +144,15 @@
 
   function card(r, example) {
     var ev = (r.evidence || []).slice(0, 2);
+    var agent = r.agent_prs;
+    if (agent && !ev.some(function (e) { return e.line === agent.line && e.text === agent.text; })) {
+      ev.push({ url: agent.url, line: agent.line, file: agent.file, text: agent.text, signal: "agents" });
+    }
     return '<article class="card v-' + esc(r.verdict) + '" aria-label="' + esc(r.repo) + '">' +
       '<div class="card-head"><a class="card-repo" href="https://github.com/' + esc(r.repo) + '">' + esc(r.repo) + "</a>" +
       pill(r.verdict) + (r.mixed ? '<span class="limits">with limits</span>' : "") + "</div>" +
-      '<p class="card-meaning">' + (example ? "For example: " : "") + esc(MEANING[r.verdict] || "") + "</p>" +
+      '<p class="card-meaning">' + (example ? "For example: " : "") + esc(MEANING[r.verdict] || "") +
+      (agent ? " AI agents may not open the pull request here: a person has to submit it." : "") + "</p>" +
       ev.map(function (e) { return quote(e, r.verdict); }).join("") +
       '<p class="extra small">Checked ' + esc(r.checked) + ". Open the line to read it in context.</p></article>";
   }

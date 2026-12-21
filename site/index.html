@@ -139,7 +139,7 @@
     <div><dt><span class="pill v-unclear">unclear</span></dt><dd>AI is mentioned, but no clear rule was found. Read the quoted lines. Exit code 0.</dd></div>
     <div><dt><span class="pill v-none">none</span></dt><dd>Nothing about AI in the contribution files. Follow the normal guide. Exit code 0.</dd></div>
   </dl>
-  <p>Some policies ban one kind of AI use and allow another, for example "AI-assisted code is fine if you disclose it, fully generated pull requests are closed". Those get the milder verdict and are marked <em>with limits</em>, and the banning line is quoted too.</p>
+  <p>Some policies ban one kind of AI use and allow another, for example "AI-assisted code is fine if you disclose it, fully generated pull requests are closed". Those get the milder verdict and are marked <em>with limits</em>, and the banning line is quoted too. Projects that allow AI help but want a person, not an AI agent, to open the pull request are marked <em>no AI agent PRs</em>.</p>
 </section>
 
 <section class="how" aria-labelledby="how-title">
@@ -153,7 +153,7 @@
     <li>up to four guides those files link to, such as a contributing page on the project's website</li>
   </ul>
   <p>Each sentence is checked for rules about AI as a way of writing the contribution. AI as a product feature ("add a new LLM provider") does not count, and neither do rules about AI review bots or about how a rule is enforced. A few project wide policies that live outside any repository (Gentoo, NetBSD, Zig, LLVM, the Linux kernel, Apache, curl, Firefox) are built in, each with its source link.</p>
-  <p>On 98 repositories whose rules were read by hand, it never called a project "forbids" when it was not. The first run on 30 repositories it had never seen got 22 right; the misses were fixed and the set is now part of the tests. <a href="https://github.com/Claniel/ai-contribution-policy#accuracy">How accuracy is measured</a>.</p>
+  <p>Every "forbids" in the first full run of this index was read by hand: 21 of 77 were wrong, mostly rules for AI agents or rules with conditions. They are fixed, and those 77 plus 98 other hand-labelled repositories are checked again every week; a wrong "forbids" on any of them fails the build. <a href="https://github.com/Claniel/ai-contribution-policy#accuracy">How accuracy is measured</a>.</p>
   <p>It can miss a rule that only exists on a mailing list, a wiki page nobody links to, or a pinned issue. When the decision matters, read the evidence.</p>
 </section>
 

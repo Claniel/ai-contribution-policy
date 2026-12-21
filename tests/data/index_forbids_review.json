@@ -1,0 +1,334 @@
+{
+ "note": "The 77 repositories the first weekly index (2026-12-21) called \"forbids\", each read by hand. \"not-forbids\" means the project allows AI help in some form; the note says how.",
+ "repos": [
+  {
+   "repo": "obra/superpowers",
+   "label": "not-forbids",
+   "note": "README: no new skills accepted; not an AI rule"
+  },
+  {
+   "repo": "yt-dlp/yt-dlp",
+   "label": "forbids"
+  },
+  {
+   "repo": "immich-app/immich",
+   "label": "forbids"
+  },
+  {
+   "repo": "ByteByteGoHq/system-design-101",
+   "label": "forbids"
+  },
+  {
+   "repo": "obsproject/obs-studio",
+   "label": "forbids"
+  },
+  {
+   "repo": "danielmiessler/SecLists",
+   "label": "forbids"
+  },
+  {
+   "repo": "asgeirtj/system_prompts_leaks",
+   "label": "not-forbids",
+   "note": "a linked prompt file, not the project's rule"
+  },
+  {
+   "repo": "pallets/flask",
+   "label": "forbids"
+  },
+  {
+   "repo": "alacritty/alacritty",
+   "label": "forbids"
+  },
+  {
+   "repo": "meilisearch/meilisearch",
+   "label": "forbids"
+  },
+  {
+   "repo": "jquery/jquery",
+   "label": "not-forbids",
+   "note": "bans auto-generated PRs; AI tools allowed if you can defend every line"
+  },
+  {
+   "repo": "laurent22/joplin",
+   "label": "not-forbids",
+   "note": "AGENTS.md: no issues made to pad a CV"
+  },
+  {
+   "repo": "paperless-ngx/paperless-ngx",
+   "label": "not-forbids",
+   "note": "AI allowed with disclosure; AI agents may not open PRs"
+  },
+  {
+   "repo": "lysine-dev/okhttp",
+   "label": "forbids"
+  },
+  {
+   "repo": "gitroomhq/postiz-app",
+   "label": "forbids"
+  },
+  {
+   "repo": "lysine-dev/retrofit",
+   "label": "forbids"
+  },
+  {
+   "repo": "ziglang/zig",
+   "label": "forbids"
+  },
+  {
+   "repo": "qbittorrent/qBittorrent",
+   "label": "not-forbids",
+   "note": "AI may be used for assistance; a human must submit"
+  },
+  {
+   "repo": "hyprwm/Hyprland",
+   "label": "not-forbids",
+   "note": "AI allowed for local patches with disclosure; AI may not submit PRs"
+  },
+  {
+   "repo": "servo/servo",
+   "label": "forbids"
+  },
+  {
+   "repo": "firecracker-microvm/firecracker",
+   "label": "not-forbids",
+   "note": "must disclose non-trivial AI assistance"
+  },
+  {
+   "repo": "FreeCAD/FreeCAD",
+   "label": "not-forbids",
+   "note": "disclosure required; AI tolerated"
+  },
+  {
+   "repo": "binwiederhier/ntfy",
+   "label": "not-forbids",
+   "note": "AI-assisted pull requests are welcome"
+  },
+  {
+   "repo": "aristocratos/btop",
+   "label": "not-forbids",
+   "note": "majority human-written; AI code marked in the title"
+  },
+  {
+   "repo": "laravel/framework",
+   "label": "not-forbids",
+   "note": "only unreviewed AI PRs and AI descriptions are closed"
+  },
+  {
+   "repo": "nothings/stb",
+   "label": "forbids"
+  },
+  {
+   "repo": "fish-shell/fish-shell",
+   "label": "forbids"
+  },
+  {
+   "repo": "ValveSoftware/Proton",
+   "label": "forbids"
+  },
+  {
+   "repo": "openssl/openssl",
+   "label": "not-forbids",
+   "note": "must declare which agent and model"
+  },
+  {
+   "repo": "Anuken/Mindustry",
+   "label": "forbids"
+  },
+  {
+   "repo": "PostgREST/postgrest",
+   "label": "forbids"
+  },
+  {
+   "repo": "NixOS/nixpkgs",
+   "label": "not-forbids",
+   "note": "automated contributions need manual review; disclosure"
+  },
+  {
+   "repo": "firefly-iii/firefly-iii",
+   "label": "forbids"
+  },
+  {
+   "repo": "twpayne/chezmoi",
+   "label": "forbids"
+  },
+  {
+   "repo": "sebastianbergmann/phpunit",
+   "label": "not-forbids",
+   "note": "does not ban LLM coding assistants; disclosure"
+  },
+  {
+   "repo": "amir1376/ab-download-manager",
+   "label": "not-forbids",
+   "note": "no vibe coding; you must understand the code"
+  },
+  {
+   "repo": "apache/pouchdb",
+   "label": "forbids"
+  },
+  {
+   "repo": "libsdl-org/SDL",
+   "label": "forbids"
+  },
+  {
+   "repo": "MetrolistGroup/Metrolist",
+   "label": "not-forbids",
+   "note": "template asks to state AI usage"
+  },
+  {
+   "repo": "qgis/QGIS",
+   "label": "forbids"
+  },
+  {
+   "repo": "MonoGame/MonoGame",
+   "label": "forbids"
+  },
+  {
+   "repo": "CleverRaven/Cataclysm-DDA",
+   "label": "forbids"
+  },
+  {
+   "repo": "libre-tube/LibreTube",
+   "label": "forbids"
+  },
+  {
+   "repo": "YOURLS/YOURLS",
+   "label": "not-forbids",
+   "note": "all AI usage must be disclosed; no agent-originated PRs"
+  },
+  {
+   "repo": "jhy/jsoup",
+   "label": "forbids"
+  },
+  {
+   "repo": "love2d/love",
+   "label": "forbids"
+  },
+  {
+   "repo": "OpenTTD/OpenTTD",
+   "label": "forbids"
+  },
+  {
+   "repo": "endless-sky/endless-sky",
+   "label": "forbids"
+  },
+  {
+   "repo": "fairyglade/ly",
+   "label": "not-forbids",
+   "note": "be transparent about AI usage"
+  },
+  {
+   "repo": "mgba-emu/mgba",
+   "label": "forbids"
+  },
+  {
+   "repo": "apache/couchdb",
+   "label": "forbids"
+  },
+  {
+   "repo": "carp-lang/Carp",
+   "label": "not-forbids",
+   "note": "say how AI was used; no agent PRs for beginner issues"
+  },
+  {
+   "repo": "bcpierce00/unison",
+   "label": "forbids"
+  },
+  {
+   "repo": "zigtools/zls",
+   "label": "forbids"
+  },
+  {
+   "repo": "lobsters/lobsters",
+   "label": "forbids"
+  },
+  {
+   "repo": "squidowl/halloy",
+   "label": "forbids"
+  },
+  {
+   "repo": "riverwm/river",
+   "label": "forbids"
+  },
+  {
+   "repo": "torchgeo/torchgeo",
+   "label": "forbids"
+  },
+  {
+   "repo": "PixelGuys/Cubyz",
+   "label": "forbids"
+  },
+  {
+   "repo": "idris-lang/Idris2",
+   "label": "forbids"
+  },
+  {
+   "repo": "nerves-project/nerves",
+   "label": "not-forbids",
+   "note": "review AI code carefully; no lengthy AI summaries"
+  },
+  {
+   "repo": "gentoo/gentoo",
+   "label": "forbids"
+  },
+  {
+   "repo": "ZigEmbeddedGroup/microzig",
+   "label": "forbids"
+  },
+  {
+   "repo": "dune3d/dune3d",
+   "label": "forbids"
+  },
+  {
+   "repo": "teamtype/teamtype",
+   "label": "forbids"
+  },
+  {
+   "repo": "Inochi2D/inochi2d",
+   "label": "forbids"
+  },
+  {
+   "repo": "JohnEarnest/Decker",
+   "label": "forbids"
+  },
+  {
+   "repo": "schismtracker/schismtracker",
+   "label": "forbids"
+  },
+  {
+   "repo": "ocaml/opam",
+   "label": "forbids"
+  },
+  {
+   "repo": "jqwik-team/jqwik",
+   "label": "forbids"
+  },
+  {
+   "repo": "pkgconf/pkgconf",
+   "label": "forbids"
+  },
+  {
+   "repo": "libsdl-org/SDL_net",
+   "label": "forbids"
+  },
+  {
+   "repo": "jpakkane/capypdf",
+   "label": "forbids"
+  },
+  {
+   "repo": "hbons/Bobby",
+   "label": "forbids"
+  },
+  {
+   "repo": "Relintai/pandemonium_engine",
+   "label": "forbids"
+  },
+  {
+   "repo": "moongardenmods/allium",
+   "label": "forbids"
+  },
+  {
+   "repo": "team-crystalline/Lighthouse",
+   "label": "forbids"
+  }
+ ]
+}
