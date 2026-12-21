@@ -152,7 +152,7 @@
       '<div class="card-head"><a class="card-repo" href="https://github.com/' + esc(r.repo) + '">' + esc(r.repo) + "</a>" +
       pill(r.verdict) + (r.mixed ? '<span class="limits">with limits</span>' : "") + "</div>" +
       '<p class="card-meaning">' + (example ? "For example: " : "") + esc(MEANING[r.verdict] || "") +
-      (agent ? " AI agents may not open the pull request here: a person has to submit it." : "") + "</p>" +
+      (agent ? " AI agents may not open the pull request or post for you here: a person has to do it." : "") + "</p>" +
       ev.map(function (e) { return quote(e, r.verdict); }).join("") +
       '<p class="extra small">Checked ' + esc(r.checked) + ". Open the line to read it in context.</p></article>";
   }
