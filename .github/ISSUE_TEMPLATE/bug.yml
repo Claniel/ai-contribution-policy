@@ -1,0 +1,23 @@
+name: Bug
+description: The tool, the skill, the hook or the site does not work as described
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and what it printed. Remove any token.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and setup
+      placeholder: "ai-contribution-policy 1.0.0, Python 3.12, Claude Code plugin / Codex / CLI"

@@ -1,0 +1,60 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.9", "3.11", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+          - os: macos-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (no network)
+        run: python -m unittest discover -s tests -v
+
+  python38:
+    name: Python 3.8 (oldest supported)
+    runs-on: ubuntu-latest
+    container: python:3.8-slim
+    steps:
+      - uses: actions/checkout@v7
+      - run: python -m unittest discover -s tests -v
+
+  package:
+    name: Install with pip, pipx and as one file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: pipx run from the source tree
+        run: pipx run --spec . ai-contribution-policy --version
+      - name: pip install
+        run: |
+          python -m pip install .
+          ai-contribution-policy --version
+          ai-contribution-policy verdicts
+      - name: The single file works on its own
+        run: |
+          mkdir -p /tmp/one && cp skills/ai-contribution-policy/scripts/ai_contribution_policy.py /tmp/one/
+          cd /tmp/one && python ai_contribution_policy.py --version && python ai_contribution_policy.py verdicts

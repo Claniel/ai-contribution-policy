@@ -1,0 +1,19 @@
+ai-contribution-policy
+
+The policy reader in skills/ai-contribution-policy/scripts/ai_contribution_policy.py
+started as src/fixhunt/policy.py and src/fixhunt/curated.py from fixhunt
+(https://github.com/Claniel/fixhunt), which is released under the MIT license:
+
+  MIT License
+  Copyright (c) 2026 Claniel and fixhunt contributors
+
+This project extends that code: new file names (AI policy files, code of
+conduct, guides split over several files), reStructuredText headings, rules
+that only count AI as a way of making the work (not AI as a product feature),
+mixed policies that ban one kind of AI use and allow another, pull request
+templates that offer a choice, machine readable "ai-policy:" lines, advice
+for contributors, permanent evidence links, and the GitHub client.
+
+Quoted policy text in tests/fixtures is copied in short excerpts from the
+projects named next to each quote, with a link to the source, for testing
+only. It remains under the license of each project.

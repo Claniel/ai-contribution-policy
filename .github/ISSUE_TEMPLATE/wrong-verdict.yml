@@ -1,0 +1,38 @@
+name: Wrong verdict
+description: The checker or the index says the wrong thing about a project's AI rules
+title: "Wrong verdict: OWNER/REPO"
+labels: ["wrong verdict"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      description: owner/repo or a GitHub URL
+      placeholder: owner/repo
+    validations:
+      required: true
+  - type: dropdown
+    id: got
+    attributes:
+      label: What the checker said
+      options: [forbids, disclosure, allowed, agents, unclear, none, error]
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: What it should say
+      options: [forbids, disclosure, allowed, no written rule]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the rule
+      description: The line or page where the project states its AI rule
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

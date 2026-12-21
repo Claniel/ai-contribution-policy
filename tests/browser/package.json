@@ -1,0 +1,13 @@
+{
+  "name": "ai-contribution-policy-site-test",
+  "private": true,
+  "type": "module",
+  "description": "Browser test of the index page",
+  "scripts": {
+    "test": "node site.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "ai-contribution-policy",
+  "owner": {
+    "name": "Claniel",
+    "url": "https://github.com/Claniel"
+  },
+  "description": "Check whether an open source project allows AI-assisted contributions, requires disclosure, or forbids them, before your agent opens a pull request.",
+  "plugins": [
+    {
+      "name": "ai-contribution-policy",
+      "source": "./",
+      "strict": false,
+      "description": "Agent Skill: check a repository's AI contribution policy before forking, committing or opening a pull request, and follow its disclosure rules.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Claniel"
+      },
+      "homepage": "https://claniel.github.io/ai-contribution-policy/",
+      "repository": "https://github.com/Claniel/ai-contribution-policy",
+      "license": "MIT",
+      "keywords": [
+        "ai-policy",
+        "contributing",
+        "pull-requests",
+        "open-source",
+        "disclosure",
+        "agent-skills"
+      ],
+      "category": "development",
+      "skills": [
+        "./skills/ai-contribution-policy"
+      ]
+    },
+    {
+      "name": "ai-policy-guard",
+      "source": "./",
+      "strict": false,
+      "description": "The same skill plus a PreToolUse hook that blocks gh pr create when the target repository forbids AI-assisted contributions.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Claniel"
+      },
+      "homepage": "https://claniel.github.io/ai-contribution-policy/",
+      "repository": "https://github.com/Claniel/ai-contribution-policy",
+      "license": "MIT",
+      "keywords": [
+        "ai-policy",
+        "hooks",
+        "pull-requests",
+        "guardrails",
+        "open-source"
+      ],
+      "category": "development",
+      "skills": [
+        "./skills/ai-contribution-policy"
+      ],
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "if": "Bash(gh pr *)",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/ai-contribution-policy/scripts/ai_contribution_policy.py\" hook",
+                "timeout": 60
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

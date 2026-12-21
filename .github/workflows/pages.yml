@@ -1,0 +1,97 @@
+name: Index and site
+
+# Rebuilds the index of popular repositories every week and publishes the site.
+# A push that only changes the page reuses the published index.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Read every repository again (ignore the published index)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "templates/**"
+      - "docs/social-preview.png"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  PUBLISHED: https://claniel.github.io/ai-contribution-policy/data/index.json
+  AI_POLICY_NO_GH: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Restore downloaded files
+        uses: actions/cache@v6
+        with:
+          path: .cache/blobs
+          key: blobs-${{ github.run_id }}
+          restore-keys: blobs-
+
+      - name: Build the index
+        if: github.event_name != 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FULL: ${{ inputs.full }}
+        run: |
+          previous="--previous $PUBLISHED"
+          if [ "$FULL" = "true" ]; then previous=""; fi
+          python scripts/build_index.py --out _site/data --extra data/extra-repos.txt \
+            --blob-cache .cache/blobs --workers 6 --max-minutes 150 $previous
+
+      - name: Reuse the published index
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/build_index.py --out _site/data --previous "$PUBLISHED" --from-previous || \
+            python scripts/build_index.py --out _site/data --extra data/extra-repos.txt \
+              --languages Python --per-language 0 --overall 0 --blob-cache .cache/blobs --max-minutes 40
+
+      - name: Assemble the site
+        run: |
+          cp -r site/. _site/
+          cp -r templates _site/templates
+          cp docs/social-preview.png _site/social-preview.png
+          python - <<'PY'
+          import json
+          d = json.load(open("_site/data/index.json"))
+          print(d["total"], "repositories", d["counts"])
+          PY
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

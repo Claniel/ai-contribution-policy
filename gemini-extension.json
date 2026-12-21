@@ -1,0 +1,5 @@
+{
+  "name": "ai-contribution-policy",
+  "version": "1.0.0",
+  "description": "Check whether an open source project allows AI-assisted contributions, requires disclosure, or forbids them, before opening a pull request."
+}

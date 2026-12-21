@@ -1,0 +1,8 @@
+# Small set for the CI index build: one of each verdict.
+alacritty/alacritty
+ghostty-org/ghostty
+astral-sh/ruff
+jhy/jsoup
+django/django
+tokio-rs/tokio
+huggingface/transformers

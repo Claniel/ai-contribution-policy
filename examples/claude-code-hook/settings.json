@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(gh pr *)",
+            "command": "python3 \"$HOME/.claude/hooks/ai_contribution_policy.py\" hook",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

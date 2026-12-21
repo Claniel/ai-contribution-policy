@@ -1,0 +1,121 @@
+name: Live checks
+
+# Runs the checker against real repositories with known rules, measures accuracy
+# on the hand labelled sample, builds a small index and tests the site in a browser.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Known policies
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AI_POLICY_NO_GH: "1"
+      CHECK: python skills/ai-contribution-policy/scripts/ai_contribution_policy.py
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: A project that forbids AI contributions exits with 2
+        run: |
+          set +e
+          $CHECK check alacritty/alacritty --no-color
+          code=$?
+          echo "exit code $code"
+          test "$code" -eq 2
+
+      - name: A project that requires disclosure exits with 3
+        run: |
+          set +e
+          $CHECK check https://github.com/ghostty-org/ghostty --no-color
+          code=$?
+          echo "exit code $code"
+          test "$code" -eq 3
+
+      - name: A project that allows AI with rules exits with 0
+        run: |
+          $CHECK check astral-sh/ruff --json > ruff.json
+          python -c "import json; d = json.load(open('ruff.json')); print(d['verdict'], d['evidence'][0]['url']); assert d['verdict'] == 'allowed'"
+
+      - name: Several repositories, the strictest exit code wins
+        run: |
+          set +e
+          $CHECK check astral-sh/ruff jhy/jsoup --quiet
+          test $? -eq 2
+
+      - name: Without a token (REST API)
+        env:
+          GITHUB_TOKEN: ""
+        run: |
+          set +e
+          $CHECK check jhy/jsoup --no-token --no-color
+          test $? -eq 2
+
+      - name: The Claude Code hook denies gh pr create to a project that forbids AI
+        run: |
+          echo '{"hook_event_name":"PreToolUse","tool_name":"Bash","cwd":".","tool_input":{"command":"gh pr create --repo jhy/jsoup --fill"}}' \
+            | $CHECK hook | tee hook.json
+          python -c "import json; d = json.load(open('hook.json'))['hookSpecificOutput']; assert d['permissionDecision'] == 'deny', d"
+
+      - name: Accuracy on the hand labelled repositories (fails on any false "forbids")
+        run: python scripts/evaluate.py --markdown "$GITHUB_STEP_SUMMARY"
+
+  site:
+    name: Small index and browser test
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AI_POLICY_NO_GH: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build a small index
+        run: |
+          python scripts/build_index.py --out _site/data --languages Python,Rust --per-language 5 --overall 5 \
+            --extra tests/data/smoke-repos.txt --max-minutes 15
+          python - <<'PY'
+          import json
+          d = json.load(open("_site/data/index.json"))
+          by = {r["repo"]: r for r in d["repos"]}
+          print(d["total"], "repositories", d["counts"])
+          assert d["total"] >= 10, d["total"]
+          assert by["alacritty/alacritty"]["verdict"] == "forbids"
+          assert by["ghostty-org/ghostty"]["verdict"] == "disclosure"
+          assert by["alacritty/alacritty"]["evidence"][0]["url"].startswith("https://github.com/alacritty/alacritty/blob/")
+          badge = json.load(open("_site/data/badge/alacritty/alacritty.json"))
+          assert badge["schemaVersion"] == 1 and badge["message"] == "no AI", badge
+          PY
+
+      - name: Assemble the site
+        run: |
+          cp -r site/. _site/
+          cp -r templates _site/templates
+          cp docs/social-preview.png _site/social-preview.png
+
+      - name: Browser test (Playwright, Chromium)
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w/tests/browser -e SITE=/w/_site -e SHOTS=/w/shots \
+            mcr.microsoft.com/playwright:v1.62.1-noble \
+            bash -c "npm ci --no-audit --no-fund && node site.test.mjs"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: site-screenshots
+          path: shots/
+          if-no-files-found: ignore

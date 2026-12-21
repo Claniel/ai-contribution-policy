@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI contribution policy checker: does this repo accept AI pull requests?</title>
+<meta name="description" content="Check whether an open source project allows AI-assisted contributions, requires AI disclosure, or forbids AI-generated pull requests. Searchable index of popular GitHub repositories, a CLI and an Agent Skill for Claude Code, Codex, Gemini CLI and Cursor.">
+<link rel="canonical" href="https://claniel.github.io/ai-contribution-policy/">
+<meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151A20" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ai-contribution-policy">
+<meta property="og:title" content="Does this repo accept AI pull requests? Check its AI contribution policy">
+<meta property="og:description" content="Find out if an open source project allows AI-assisted contributions, requires disclosure, or forbids them, with the exact lines from its contribution docs.">
+<meta property="og:url" content="https://claniel.github.io/ai-contribution-policy/">
+<meta property="og:image" content="https://claniel.github.io/ai-contribution-policy/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A quoted line from a project's CONTRIBUTING file that forbids AI-generated contributions, next to the verdicts forbids, disclosure and allowed.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Does this repo accept AI pull requests?">
+<meta name="twitter:description" content="AI contribution policies of popular GitHub repositories, with the exact lines that decide. CLI and Agent Skill included.">
+<meta name="twitter:image" content="https://claniel.github.io/ai-contribution-policy/social-preview.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/index.json" as="fetch" crossorigin>
+<link rel="alternate" type="application/json" href="data/index.json" title="AI contribution policy index (JSON)">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "ai-contribution-policy",
+      "description": "Command line tool and Agent Skill that checks whether an open source project allows AI-assisted contributions, requires disclosure, or forbids them, before you open a pull request.",
+      "codeRepository": "https://github.com/Claniel/ai-contribution-policy",
+      "url": "https://claniel.github.io/ai-contribution-policy/",
+      "programmingLanguage": "Python",
+      "runtimePlatform": "Python 3.8+",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {"@type": "Person", "name": "Claniel", "url": "https://github.com/Claniel"},
+      "keywords": "AI contribution policy, AI policy, AI-generated pull requests, AI disclosure, CONTRIBUTING, AGENTS.md, Claude Code, Codex, Gemini CLI, Cursor, Agent Skills"
+    },
+    {
+      "@type": "Dataset",
+      "name": "AI contribution policies of popular GitHub repositories",
+      "description": "Weekly, automatic index of what popular GitHub repositories say about AI-assisted contributions: forbidden, allowed with disclosure, allowed with rules, or no policy found, with links to the exact lines.",
+      "url": "https://claniel.github.io/ai-contribution-policy/#index",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "creator": {"@type": "Person", "name": "Claniel", "url": "https://github.com/Claniel"},
+      "distribution": [
+        {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://claniel.github.io/ai-contribution-policy/data/index.json"},
+        {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://claniel.github.io/ai-contribution-policy/data/index.csv"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#index">Skip to the index</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="ai-contribution-policy home">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect x="1" y="2" width="4" height="18" rx="1" fill="var(--forbids)"/><rect x="7" y="2" width="14" height="4" rx="1" fill="currentColor" opacity=".55"/><rect x="7" y="9" width="10" height="4" rx="1" fill="currentColor" opacity=".55"/><rect x="7" y="16" width="12" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    ai-contribution-policy
+  </a>
+  <nav aria-label="Sections">
+    <a href="#index">Index</a>
+    <a href="#agents">For agents</a>
+    <a href="#maintainers">For maintainers</a>
+    <a href="https://github.com/Claniel/ai-contribution-policy">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="title">
+  <h1 id="title">Read the AI rules before you open a pull request</h1>
+  <p class="lede">More and more open source projects ban AI-generated pull requests, ask you to disclose AI use, or set rules for it. This checker reads a project's CONTRIBUTING, AI_POLICY, AGENTS.md and pull request template, and quotes the lines that decide.</p>
+
+  <form class="lookup" role="search" onsubmit="return false">
+    <label for="q">Look up a repository</label>
+    <div class="field">
+      <span class="prefix" aria-hidden="true">github.com/</span>
+      <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="owner/repo, for example django/django" aria-describedby="lookup-help">
+    </div>
+    <p id="lookup-help" class="help">Searches the index below as you type. Paste a full GitHub URL if you like.</p>
+  </form>
+  <div id="answer" class="answer" aria-live="polite"></div>
+
+  <div class="install">
+    <p>Check any repository from your terminal. Python 3.8+, no dependencies:</p>
+    <div class="cmd"><code id="cmd-main">pipx run --spec git+https://github.com/Claniel/ai-contribution-policy ai-contribution-policy check owner/repo</code><button type="button" class="copy" data-copy="cmd-main">Copy</button></div>
+    <p class="small">Exit code 2 means the project forbids AI contributions, 3 means you must disclose AI use, 0 means nothing stops you. Add <code>--json</code> for scripts.</p>
+  </div>
+</section>
+
+<section id="index" class="index" aria-labelledby="index-title">
+  <h2 id="index-title">Popular repositories and their AI rules</h2>
+  <p id="summary" class="summary">Loading the index…</p>
+
+  <div class="controls">
+    <fieldset class="verdicts">
+      <legend>Show verdicts</legend>
+      <div id="verdict-filters" class="chips"></div>
+    </fieldset>
+    <div class="selects">
+      <label>Language <select id="lang"><option value="">All languages</option></select></label>
+      <label>Sort by <select id="sort">
+        <option value="stars">Most stars</option>
+        <option value="strict">Strictest rule first</option>
+        <option value="name">Name</option>
+      </select></label>
+    </div>
+  </div>
+
+  <p id="count" class="count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table id="table">
+      <caption class="visually-hidden">Repositories with their AI contribution policy verdict and the line it is based on</caption>
+      <thead>
+        <tr><th scope="col">Repository</th><th scope="col">Verdict</th><th scope="col">The line it is based on</th><th scope="col" class="num">Stars</th><th scope="col">Checked</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <button type="button" id="more" class="more" hidden>Show 100 more</button>
+  <p class="note">Verdicts are found automatically and can be wrong or out of date. Every verdict links to the lines it is based on, so open them before you rely on it. Spotted a mistake? <a href="https://github.com/Claniel/ai-contribution-policy/issues/new?template=wrong-verdict.yml">Report a wrong verdict</a>. The data is also available as <a href="data/index.json">JSON</a> and <a href="data/index.csv">CSV</a>, rebuilt every week.</p>
+</section>
+
+<section class="scale" aria-labelledby="scale-title">
+  <h2 id="scale-title">What the verdicts mean</h2>
+  <dl class="verdict-list">
+    <div><dt><span class="pill v-forbids">forbids</span></dt><dd>The project does not accept contributions made with AI tools. Do not send an AI-assisted pull request there. Exit code 2.</dd></div>
+    <div><dt><span class="pill v-disclosure">disclosure</span></dt><dd>AI help is allowed, but you must say that you used it, and usually how: in the pull request, the template, or a commit trailer such as <code>Assisted-by:</code>. Exit code 3.</dd></div>
+    <div><dt><span class="pill v-allowed">allowed</span></dt><dd>AI help is allowed with rules: you review, understand and test the work, and often write the description yourself. Exit code 0.</dd></div>
+    <div><dt><span class="pill v-agents">agents</span></dt><dd>No written AI rule, but the repository has instructions for coding agents such as <code>AGENTS.md</code> or <code>CLAUDE.md</code>, so AI help is expected. Exit code 0.</dd></div>
+    <div><dt><span class="pill v-unclear">unclear</span></dt><dd>AI is mentioned, but no clear rule was found. Read the quoted lines. Exit code 0.</dd></div>
+    <div><dt><span class="pill v-none">none</span></dt><dd>Nothing about AI in the contribution files. Follow the normal guide. Exit code 0.</dd></div>
+  </dl>
+  <p>Some policies ban one kind of AI use and allow another, for example "AI-assisted code is fine if you disclose it, fully generated pull requests are closed". Those get the milder verdict and are marked <em>with limits</em>, and the banning line is quoted too.</p>
+</section>
+
+<section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">How the checker decides</h2>
+  <p>It reads these files from the repository, and from the owner's <code>.github</code> repository when the project has none of its own:</p>
+  <ul class="files">
+    <li><code>AI_POLICY.md</code> and similar names (<code>AI.md</code>, <code>LLM_POLICY.md</code>, <code>AI_USAGE.md</code>)</li>
+    <li><code>CONTRIBUTING.md</code>, in the root, <code>.github/</code> or <code>docs/</code>, and contribution guides split over several files</li>
+    <li>pull request templates, <code>CODE_OF_CONDUCT.md</code>, and the AI policy section of the README</li>
+    <li><code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>, <code>.github/copilot-instructions.md</code>, <code>.cursorrules</code></li>
+    <li>up to four guides those files link to, such as a contributing page on the project's website</li>
+  </ul>
+  <p>Each sentence is checked for rules about AI as a way of writing the contribution. AI as a product feature ("add a new LLM provider") does not count, and neither do rules about AI review bots or about how a rule is enforced. A few project wide policies that live outside any repository (Gentoo, NetBSD, Zig, LLVM, the Linux kernel, Apache, curl, Firefox) are built in, each with its source link.</p>
+  <p>On 98 repositories whose rules were read by hand, it never called a project "forbids" when it was not. The first run on 30 repositories it had never seen got 22 right; the misses were fixed and the set is now part of the tests. <a href="https://github.com/Claniel/ai-contribution-policy#accuracy">How accuracy is measured</a>.</p>
+  <p>It can miss a rule that only exists on a mailing list, a wiki page nobody links to, or a pinned issue. When the decision matters, read the evidence.</p>
+</section>
+
+<section id="agents" class="agents" aria-labelledby="agents-title">
+  <h2 id="agents-title">Make your coding agent check first</h2>
+  <p>The repository ships an <a href="https://agentskills.io">Agent Skill</a>. It tells your agent to run the check before it forks, commits or opens a pull request in someone else's project, to stop when AI help is forbidden, and to follow the disclosure rules when they apply.</p>
+  <dl class="setup">
+    <div>
+      <dt>Claude Code</dt>
+      <dd><div class="cmd"><code id="cmd-cc">/plugin marketplace add Claniel/ai-contribution-policy
+/plugin install ai-contribution-policy@ai-contribution-policy</code><button type="button" class="copy" data-copy="cmd-cc">Copy</button></div>
+      <p class="small">Install <code>ai-policy-guard@ai-contribution-policy</code> instead to also get a hook that blocks <code>gh pr create</code> against projects that forbid AI.</p></dd>
+    </div>
+    <div>
+      <dt>Codex, Gemini CLI, Cursor and others</dt>
+      <dd><div class="cmd"><code id="cmd-skills">npx skills add Claniel/ai-contribution-policy</code><button type="button" class="copy" data-copy="cmd-skills">Copy</button></div>
+      <p class="small">Or copy the <code>skills/ai-contribution-policy</code> folder into <code>~/.agents/skills/</code>. Gemini CLI: <code>gemini skills install https://github.com/Claniel/ai-contribution-policy.git --path skills/ai-contribution-policy</code>.</p></dd>
+    </div>
+  </dl>
+</section>
+
+<section id="maintainers" class="maintainers" aria-labelledby="maint-title">
+  <h2 id="maint-title">For maintainers: make your AI policy easy to find</h2>
+  <p>Put your rules in an <code>AI_POLICY.md</code> file in the repository root (or a section called "AI policy" in <code>CONTRIBUTING.md</code>), and link to it from your pull request template. Start from one of these:</p>
+  <div class="templates">
+    <details>
+      <summary><span class="pill v-allowed">allowed</span> AI welcome, with rules</summary>
+      <div class="cmd block"><pre><code id="tpl-welcome" data-src="templates/AI_POLICY.welcome.md">Loading…</code></pre><button type="button" class="copy" data-copy="tpl-welcome">Copy</button></div>
+    </details>
+    <details>
+      <summary><span class="pill v-disclosure">disclosure</span> AI allowed, disclosure required</summary>
+      <div class="cmd block"><pre><code id="tpl-disclose" data-src="templates/AI_POLICY.disclose.md">Loading…</code></pre><button type="button" class="copy" data-copy="tpl-disclose">Copy</button></div>
+    </details>
+    <details>
+      <summary><span class="pill v-forbids">forbids</span> No AI contributions</summary>
+      <div class="cmd block"><pre><code id="tpl-noai" data-src="templates/AI_POLICY.no-ai.md">Loading…</code></pre><button type="button" class="copy" data-copy="tpl-noai">Copy</button></div>
+    </details>
+  </div>
+  <h3>Make it machine readable</h3>
+  <p>The first line of each template is a comment such as <code>&lt;!-- ai-policy: disclose --&gt;</code>. Tools like this one read it as your exact answer. The values are <code>allow</code>, <code>disclose</code> and <code>no-ai</code>. Clear sentences work too: "AI-generated contributions are not accepted", "all AI use must be disclosed".</p>
+  <h3>Add a badge</h3>
+  <p>Point it at your policy file so people see the rule before they open a pull request:</p>
+  <ul class="badges">
+    <li><img src="https://img.shields.io/badge/AI_policy-allowed-2e7d4f" alt="AI policy: allowed" width="124" height="20" loading="lazy"> <div class="cmd"><code id="b-allow">[![AI policy: allowed](https://img.shields.io/badge/AI_policy-allowed-2e7d4f)](AI_POLICY.md)</code><button type="button" class="copy" data-copy="b-allow">Copy</button></div></li>
+    <li><img src="https://img.shields.io/badge/AI_policy-disclose-b26a00" alt="AI policy: disclose" width="128" height="20" loading="lazy"> <div class="cmd"><code id="b-disclose">[![AI policy: disclose](https://img.shields.io/badge/AI_policy-disclose-b26a00)](AI_POLICY.md)</code><button type="button" class="copy" data-copy="b-disclose">Copy</button></div></li>
+    <li><img src="https://img.shields.io/badge/AI_policy-no_AI-b42318" alt="AI policy: no AI" width="114" height="20" loading="lazy"> <div class="cmd"><code id="b-noai">[![AI policy: no AI](https://img.shields.io/badge/AI_policy-no_AI-b42318)](AI_POLICY.md)</code><button type="button" class="copy" data-copy="b-noai">Copy</button></div></li>
+  </ul>
+  <p class="small">Repositories in the index also have a live badge: <code>https://img.shields.io/endpoint?url=https://claniel.github.io/ai-contribution-policy/data/badge/OWNER/REPO.json</code></p>
+</section>
+</main>
+
+<footer class="foot">
+  <p>MIT licensed. <a href="https://github.com/Claniel/ai-contribution-policy">Source on GitHub</a>. Data: <a href="data/index.json">index.json</a>, <a href="data/index.csv">index.csv</a>. Not affiliated with any of the listed projects.</p>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
